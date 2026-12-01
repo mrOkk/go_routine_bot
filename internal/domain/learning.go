@@ -21,6 +21,21 @@ type Student struct {
 	LastHelp      time.Time
 }
 
+func NewStudent(user User, mentorID int64, course Course) *Student {
+	return &Student{
+		User:          user,
+		MentorId:      mentorID,
+		CurrentTopic:  "",
+		OpenTopics:    1,
+		TaskSelection: make(map[string]string),
+		TaskStatuses:  make(map[string]Status),
+		TheorySeen:    make(map[string]bool),
+		BestScpres:    make(map[string]int),
+		Quiz:          nil,
+		LastHelp:      time.Time{},
+	}
+}
+
 type Status string
 
 const (
@@ -44,6 +59,31 @@ type Submission struct {
 	CreatedAt time.Time
 }
 
+func (s *Submission) FinishCheck(passed bool) error {
+	if s.Status != Testing {
+		return ErrSubmissionState
+	}
+	s.Status = Unsolved
+	if passed {
+		s.Status = InReview
+	}
+	return nil
+}
+
+func (s *Submission) Review(accept bool, comment string) error {
+	if s.Status != InReview {
+		return ErrSubmissionState
+	}
+	if !accept && comment == "" {
+		return ErrReviewComment
+	}
+	s.Status = Unsolved
+	if accept {
+		s.Status = Solved
+	}
+	return nil
+}
+
 type BlockerKind string
 
 const (
@@ -56,6 +96,13 @@ type Blocker struct {
 	Kind    BlockerKind
 	TopicID string
 	TaskID  string
+}
+
+func (c Course) GetBlockers(s *Student) []Blocker {
+	var blocker []Blocker
+	// TODO
+
+	return blocker
 }
 
 type Attempt struct {
