@@ -21,7 +21,6 @@ type ReviewSubmission struct {
 type Mentor struct {
 	User     domain.User
 	Disabled bool
-	Schedule map[string]string
 }
 
 type StoreReader interface {
